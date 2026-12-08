@@ -250,6 +250,70 @@ pub fn range_matrix_ui(
     changed
 }
 
+const DIFF_MISS: egui::Color32 = egui::Color32::from_rgb(236, 176, 48);
+const DIFF_EXTRA: egui::Color32 = egui::Color32::from_rgb(220, 72, 72);
+
+pub fn range_diff_matrix_ui(ui: &mut egui::Ui, truth: &[f64; 169], user: &[f64; 169], title: &str) {
+    let width = ui.available_width().max(13.0 * CELL_MIN);
+    if !title.is_empty() {
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(width, HEADER_H), egui::Sense::hover());
+        ui.painter().rect_filled(rect, 0.0, HRC_HEADER);
+        let title_font = (rect.height() * 0.55).clamp(11.0, 16.0);
+        ui.painter().text(
+            rect.left_center() + egui::vec2(8.0, 0.0),
+            egui::Align2::LEFT_CENTER,
+            title,
+            egui::FontId::proportional(title_font),
+            egui::Color32::WHITE,
+        );
+    }
+
+    ui.add_space(2.0);
+    let grid_h = (ui.available_height() - BAR_H - 4.0).max(13.0 * CELL_MIN);
+    let grid_w = ui.available_width().max(13.0 * CELL_MIN);
+    let (grid_rect, _) = ui.allocate_exact_size(egui::vec2(grid_w, grid_h), egui::Sense::hover());
+    let cell_w = ((grid_rect.width() - GRID_GAP * 12.0) / 13.0).max(1.0);
+    let cell_h = ((grid_rect.height() - GRID_GAP * 12.0) / 13.0).max(1.0);
+    let label_font = (cell_h * 0.30).clamp(8.0, 22.0);
+
+    for row in 0..13_u8 {
+        for col in 0..13_u8 {
+            let idx = matrix_combo_index(row, col) as usize;
+            let label = combo_label(matrix_combo_index(row, col));
+            let rect = cell_rect(grid_rect, row, col, cell_w, cell_h);
+            let in_truth = truth[idx] >= 0.5;
+            let in_user = user[idx] >= 0.5;
+            let bg = match (in_truth, in_user) {
+                (true, true) => HRC_GREEN,
+                (true, false) => DIFF_MISS,
+                (false, true) => DIFF_EXTRA,
+                (false, false) => HRC_WHITE,
+            };
+            ui.painter().rect_filled(rect, 0.0, bg);
+            ui.painter().text(
+                rect.center(),
+                egui::Align2::CENTER_CENTER,
+                label,
+                egui::FontId::proportional(label_font),
+                TEXT_DARK,
+            );
+        }
+    }
+
+    ui.add_space(4.0);
+    ui.horizontal(|ui| {
+        legend_chip(ui, HRC_GREEN, "Верно");
+        legend_chip(ui, DIFF_MISS, "Пропуск");
+        legend_chip(ui, DIFF_EXTRA, "Лишние");
+    });
+}
+
+fn legend_chip(ui: &mut egui::Ui, color: egui::Color32, label: &str) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
+    ui.painter().rect_filled(rect, 2.0, color);
+    ui.label(label);
+}
+
 fn paint_range_cells(
     ui: &mut egui::Ui,
     range: &mut [f64; 169],

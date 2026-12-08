@@ -1,7 +1,7 @@
 use egui::{Context, Ui, ViewportCommand};
 use poker_core::ThreeWayRankCache;
 
-use crate::tabs::{EquityTab, EvalTab, IcmTab, QuizTab, SolverTab};
+use crate::tabs::{EquityTab, EvalTab, IcmTab, QuizTab, RangeTab, SolverTab};
 
 const THREE_WAY_RANK_CACHE_BYTES: &[u8] = include_bytes!("../assets/three_way_rank_cache.bin");
 const PREFERRED_INNER_SIZE: egui::Vec2 = egui::vec2(1400.0, 900.0);
@@ -10,6 +10,7 @@ const PREFERRED_INNER_SIZE: egui::Vec2 = egui::vec2(1400.0, 900.0);
 pub enum Tab {
     Solver,
     Quiz,
+    Range,
     Equity,
     Icm,
     Eval,
@@ -19,6 +20,7 @@ pub struct PokerApp {
     active_tab: Tab,
     solver: SolverTab,
     quiz: QuizTab,
+    range: RangeTab,
     equity: EquityTab,
     icm: IcmTab,
     eval: EvalTab,
@@ -32,6 +34,7 @@ impl Default for PokerApp {
             active_tab: Tab::Solver,
             solver: SolverTab::default(),
             quiz: QuizTab::default(),
+            range: RangeTab::default(),
             equity: EquityTab::default(),
             icm: IcmTab::default(),
             eval: EvalTab::default(),
@@ -60,6 +63,7 @@ impl eframe::App for PokerApp {
         match self.active_tab {
             Tab::Solver => self.solver.ui(ctx),
             Tab::Quiz => self.quiz.ui(ctx),
+            Tab::Range => self.range.ui(ctx),
             Tab::Equity => {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     egui::ScrollArea::vertical()
@@ -90,6 +94,7 @@ impl PokerApp {
         ui.horizontal_wrapped(|ui| {
             tab_button(ui, &mut self.active_tab, Tab::Solver, "Solver");
             tab_button(ui, &mut self.active_tab, Tab::Quiz, "Quiz");
+            tab_button(ui, &mut self.active_tab, Tab::Range, "Range");
             tab_button(ui, &mut self.active_tab, Tab::Equity, "Equity");
             tab_button(ui, &mut self.active_tab, Tab::Icm, "ICM");
             tab_button(ui, &mut self.active_tab, Tab::Eval, "Eval");
@@ -176,6 +181,8 @@ mod tests {
         let mut app = PokerApp::default();
         app.active_tab = Tab::Quiz;
         assert_eq!(app.active_tab, Tab::Quiz);
+        app.active_tab = Tab::Range;
+        assert_eq!(app.active_tab, Tab::Range);
         app.active_tab = Tab::Equity;
         assert_eq!(app.active_tab, Tab::Equity);
         app.active_tab = Tab::Icm;

@@ -3,6 +3,7 @@
 
 mod app;
 mod quiz;
+mod range_trainer;
 mod tabs;
 mod util;
 mod widgets;
